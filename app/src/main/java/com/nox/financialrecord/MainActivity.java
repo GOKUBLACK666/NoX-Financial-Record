@@ -23,7 +23,9 @@ public class MainActivity extends Activity {
     private Button btnToggleBalance;
     private boolean currentBalanceVisible = false;
     private boolean currentUnlocked = false;
-
+    private Button btnToggleBalance;
+    private boolean currentBalanceVisible = false;
+  
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
