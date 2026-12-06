@@ -26,16 +26,35 @@
             android:textColor="#B9A5D0"
             android:textSize="13sp" />
 
-        <TextView
-            android:id="@+id/tvCurrentBalance"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#202027"
-            android:padding="22dp"
-            android:text="₹0.00"
-            android:textColor="#FFFFFF"
-            android:textSize="30sp"
-            android:textStyle="bold" />
+        
+          <LinearLayout
+           android:layout_width="match_parent"
+           android:layout_height="wrap_content"
+           android:orientation="horizontal"
+           android:gravity="center_vertical"
+           android:background="#202027">
+
+           <TextView
+           android:id="@+id/tvCurrentBalance"
+           android:layout_width="0dp"
+           android:layout_height="wrap_content"
+           android:layout_weight="1"
+           android:padding="22dp"
+           android:text="₹0.00"
+           android:textColor="#FFFFFF"
+           android:textSize="30sp"
+           android:textStyle="bold" />
+
+       <Button
+           android:id="@+id/btnToggleBalance"
+           android:layout_width="55dp"
+           android:layout_height="55dp"
+           android:backgroundTint="#8738D1"
+           android:text="👁️"
+           android:textSize="18sp" />
+
+    </LinearLayout>
+
 
         <LinearLayout
             android:layout_width="match_parent"
