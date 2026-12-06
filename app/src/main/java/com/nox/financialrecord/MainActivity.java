@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
                 currentBalanceVisible = false;
                 refreshBalances();
             } else {
-                requireCurrentAccess(() -> {
+                askPin(() -> {
                     currentBalanceVisible = true;
                     refreshBalances();
                 });
@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
 
         new AlertDialog.Builder(this)
                 .setTitle("NoX Security Setup")
-                .setMessage("Current Balance ke liye apna PIN aur alag Recovery PIN banao.")
+                .setMessage("Current Balance ke liye PIN aur alag Recovery PIN banao.")
                 .setView(layout)
                 .setCancelable(false)
                 .setPositiveButton("SAVE", (d, w) -> {
@@ -111,7 +111,7 @@ public class MainActivity extends Activity {
                         refreshBalances();
                         toast("Security setup successful!");
                     } else {
-                        toast("Invalid PIN. Dono alag 4–8 digit ke hone chahiye.");
+                        toast("Dono PIN alag aur 4–8 digits ke hone chahiye.");
                         setupCredentialsDialog();
                     }
                 })
@@ -121,10 +121,9 @@ public class MainActivity extends Activity {
     private void requireCurrentAccess(Runnable action) {
         if (currentUnlocked) {
             action.run();
-            return;
+        } else {
+            askPin(action);
         }
-
-        askPin(action);
     }
 
     private void askPin(Runnable action) {
@@ -139,12 +138,49 @@ public class MainActivity extends Activity {
                 .setView(pin)
                 .setCancelable(false)
                 .setNegativeButton("CANCEL", null)
+                .setNeutralButton("FORGOT PIN", (d, w) ->
+                        recoveryDialog())
                 .setPositiveButton("UNLOCK", (d, w) -> {
                     if (security.verifyPin(pin.getText().toString())) {
                         currentUnlocked = true;
                         action.run();
                     } else {
                         toast("Wrong PIN!");
+                    }
+                })
+                .show();
+    }
+
+    private void recoveryDialog() {
+        LinearLayout layout = dialogLayout();
+
+        EditText recovery = addField(layout, "Enter Recovery PIN");
+        EditText newPin = addField(layout, "Choose New PIN");
+
+        recovery.setInputType(InputType.TYPE_CLASS_NUMBER |
+                InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+
+        newPin.setInputType(InputType.TYPE_CLASS_NUMBER |
+                InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Reset Current PIN")
+                .setMessage("Recovery PIN se apna naya PIN set karo.")
+                .setView(layout)
+                .setNegativeButton("CANCEL", null)
+                .setPositiveButton("RESET PIN", (d, w) -> {
+                    boolean reset = security.resetPin(
+                            recovery.getText().toString(),
+                            newPin.getText().toString()
+                    );
+
+                    if (reset) {
+                        currentUnlocked = false;
+                        currentBalanceVisible = false;
+                        refreshBalances();
+                        toast("New PIN saved successfully!");
+                    } else {
+                        toast("Wrong Recovery PIN ya invalid New PIN.");
                     }
                 })
                 .show();
@@ -243,7 +279,6 @@ public class MainActivity extends Activity {
     }
 
     private void refreshBalances() {
-
         if (tvMyBalance != null) {
             tvMyBalance.setText(formatMoney(
                     database.getBalancePaise(DatabaseHelper.WALLET_MY)));
