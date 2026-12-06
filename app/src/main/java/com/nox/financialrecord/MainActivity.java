@@ -36,11 +36,17 @@ public class MainActivity extends Activity {
         tvMyBalance = findViewById(R.id.tvMyBalance);
         btnToggleBalance = findViewById(R.id.btnToggleBalance);
 
-        btnToggleBalance.setOnClickListener(v ->
+        btnToggleBalance.setOnClickListener(v -> {
+            if (currentBalanceVisible) {
+                currentBalanceVisible = false;
+                refreshBalances();
+            } else {
                 requireCurrentAccess(() -> {
-                    currentBalanceVisible = !currentBalanceVisible;
+                    currentBalanceVisible = true;
                     refreshBalances();
-                }));
+                });
+            }
+        });
 
         findViewById(R.id.btnAdd).setOnClickListener(v ->
                 requireCurrentAccess(() ->
@@ -73,8 +79,6 @@ public class MainActivity extends Activity {
     private void checkSecurity() {
         if (!security.isPinSet()) {
             setupCredentialsDialog();
-        } else {
-            unlockDialog();
         }
     }
 
@@ -102,7 +106,7 @@ public class MainActivity extends Activity {
                     );
 
                     if (saved) {
-                        currentUnlocked = true;
+                        currentUnlocked = false;
                         currentBalanceVisible = false;
                         refreshBalances();
                         toast("Security setup successful!");
@@ -114,9 +118,19 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    private void unlockDialog() {
+    private void requireCurrentAccess(Runnable action) {
+        if (currentUnlocked) {
+            action.run();
+            return;
+        }
+
+        askPin(action);
+    }
+
+    private void askPin(Runnable action) {
         EditText pin = new EditText(this);
         pin.setHint("Enter Current Balance PIN");
+
         pin.setInputType(InputType.TYPE_CLASS_NUMBER |
                 InputType.TYPE_NUMBER_VARIATION_PASSWORD);
 
@@ -124,27 +138,16 @@ public class MainActivity extends Activity {
                 .setTitle("Current Balance Locked")
                 .setView(pin)
                 .setCancelable(false)
+                .setNegativeButton("CANCEL", null)
                 .setPositiveButton("UNLOCK", (d, w) -> {
                     if (security.verifyPin(pin.getText().toString())) {
                         currentUnlocked = true;
-                        currentBalanceVisible = false;
-                        refreshBalances();
-                        toast("Current Balance unlocked.");
+                        action.run();
                     } else {
-                        toast("Wrong PIN.");
-                        unlockDialog();
+                        toast("Wrong PIN!");
                     }
                 })
-                .setNegativeButton("EXIT", (d, w) -> finish())
                 .show();
-    }
-
-    private void requireCurrentAccess(Runnable action) {
-        if (currentUnlocked) {
-            action.run();
-        } else {
-            unlockDialog();
-        }
     }
 
     private void transactionDialog(boolean isAdd, String wallet) {
@@ -304,4 +307,4 @@ public class MainActivity extends Activity {
             btnToggleBalance.setText("👁️");
         }
     }
-    }
+}
