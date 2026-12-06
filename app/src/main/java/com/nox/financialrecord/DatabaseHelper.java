@@ -53,15 +53,86 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             long createdAt
     ) {
         return insertTransaction(
-                type,
-                amountPaise,
-                description,
-                createdAt,
-                WALLET_CURRENT
+                type, amountPaise, description,
+                createdAt, WALLET_CURRENT
         );
     }
 
     public long insertTransaction(
+            String type,
+            long amountPaise,
+            String description,
+            long createdAt,
+            String wallet
+    ) {
+        validateTransaction(type, amountPaise, description, createdAt, wallet);
+
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("type", type);
+        values.put("amount_paise", amountPaise);
+        values.put("description", description.trim());
+        values.put("created_at", createdAt);
+        values.put("wallet", wallet);
+
+        return db.insertOrThrow(TABLE_TRANSACTIONS, null, values);
+    }
+
+    public boolean transferToMyBalance(long amountPaise, long createdAt) {
+        if (amountPaise <= 0 || createdAt <= 0) {
+            throw new IllegalArgumentException("Invalid transfer");
+        }
+
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+
+        try {
+            long currentBalance = getBalancePaise(WALLET_CURRENT);
+
+            if (currentBalance < amountPaise) {
+                return false;
+            }
+
+            insertTransferEntry(
+                    db, "SPEND", amountPaise,
+                    "Self Transfer to My Balance",
+                    createdAt, WALLET_CURRENT
+            );
+
+            insertTransferEntry(
+                    db, "ADD", amountPaise,
+                    "Self Transfer from Current Balance",
+                    createdAt, WALLET_MY
+            );
+
+            db.setTransactionSuccessful();
+            return true;
+
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private void insertTransferEntry(
+            SQLiteDatabase db,
+            String type,
+            long amountPaise,
+            String description,
+            long createdAt,
+            String wallet
+    ) {
+        ContentValues values = new ContentValues();
+        values.put("type", type);
+        values.put("amount_paise", amountPaise);
+        values.put("description", description);
+        values.put("created_at", createdAt);
+        values.put("wallet", wallet);
+
+        db.insertOrThrow(TABLE_TRANSACTIONS, null, values);
+    }
+
+    private void validateTransaction(
             String type,
             long amountPaise,
             String description,
@@ -87,16 +158,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (!WALLET_CURRENT.equals(wallet) && !WALLET_MY.equals(wallet)) {
             throw new IllegalArgumentException("Invalid wallet");
         }
-
-        ContentValues values = new ContentValues();
-        values.put("type", type);
-        values.put("amount_paise", amountPaise);
-        values.put("description", description.trim());
-        values.put("created_at", createdAt);
-        values.put("wallet", wallet);
-
-        SQLiteDatabase db = getWritableDatabase();
-        return db.insertOrThrow(TABLE_TRANSACTIONS, null, values);
     }
 
     public long getBalancePaise() {
@@ -127,4 +188,4 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return 0;
     }
-}
+             }
