@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.InputType;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -21,11 +20,10 @@ public class MainActivity extends Activity {
 
     private TextView tvCurrentBalance, tvMyBalance;
     private Button btnToggleBalance;
-    private boolean currentBalanceVisible = false;
+
     private boolean currentUnlocked = false;
-    private Button btnToggleBalance;
     private boolean currentBalanceVisible = false;
-  
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -36,12 +34,21 @@ public class MainActivity extends Activity {
 
         tvCurrentBalance = findViewById(R.id.tvCurrentBalance);
         tvMyBalance = findViewById(R.id.tvMyBalance);
+        btnToggleBalance = findViewById(R.id.btnToggleBalance);
+
+        btnToggleBalance.setOnClickListener(v ->
+                requireCurrentAccess(() -> {
+                    currentBalanceVisible = !currentBalanceVisible;
+                    refreshBalances();
+                }));
 
         findViewById(R.id.btnAdd).setOnClickListener(v ->
-                requireCurrentAccess(() -> transactionDialog(true, DatabaseHelper.WALLET_CURRENT)));
+                requireCurrentAccess(() ->
+                        transactionDialog(true, DatabaseHelper.WALLET_CURRENT)));
 
         findViewById(R.id.btnSpend).setOnClickListener(v ->
-                requireCurrentAccess(() -> transactionDialog(false, DatabaseHelper.WALLET_CURRENT)));
+                requireCurrentAccess(() ->
+                        transactionDialog(false, DatabaseHelper.WALLET_CURRENT)));
 
         findViewById(R.id.btnMyAdd).setOnClickListener(v ->
                 transactionDialog(true, DatabaseHelper.WALLET_MY));
@@ -58,9 +65,6 @@ public class MainActivity extends Activity {
 
         findViewById(R.id.btnTransfer).setOnClickListener(v ->
                 requireCurrentAccess(this::transferDialog));
-
-        tvCurrentBalance.setOnClickListener(v ->
-                requireCurrentAccess(this::refreshBalances));
 
         refreshBalances();
         checkSecurity();
@@ -82,6 +86,7 @@ public class MainActivity extends Activity {
 
         pin.setInputType(InputType.TYPE_CLASS_NUMBER |
                 InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+
         recovery.setInputType(InputType.TYPE_CLASS_NUMBER |
                 InputType.TYPE_NUMBER_VARIATION_PASSWORD);
 
@@ -98,6 +103,7 @@ public class MainActivity extends Activity {
 
                     if (saved) {
                         currentUnlocked = true;
+                        currentBalanceVisible = false;
                         refreshBalances();
                         toast("Security setup successful!");
                     } else {
@@ -121,6 +127,7 @@ public class MainActivity extends Activity {
                 .setPositiveButton("UNLOCK", (d, w) -> {
                     if (security.verifyPin(pin.getText().toString())) {
                         currentUnlocked = true;
+                        currentBalanceVisible = false;
                         refreshBalances();
                         toast("Current Balance unlocked.");
                     } else {
@@ -221,6 +228,7 @@ public class MainActivity extends Activity {
                                 paise, System.currentTimeMillis());
 
                         refreshBalances();
+
                         toast(success ? "Transfer successful!" :
                                 "Insufficient Current Balance.");
 
@@ -232,6 +240,7 @@ public class MainActivity extends Activity {
     }
 
     private void refreshBalances() {
+
         if (tvMyBalance != null) {
             tvMyBalance.setText(formatMoney(
                     database.getBalancePaise(DatabaseHelper.WALLET_MY)));
@@ -239,14 +248,17 @@ public class MainActivity extends Activity {
 
         if (tvCurrentBalance != null) {
             tvCurrentBalance.setText(
-            currentUnlocked && currentBalanceVisible
-            ? formatMoney(database.getBalancePaise(DatabaseHelper.WALLET_CURRENT))
-            : "••••••" 
-    );
+                    currentUnlocked && currentBalanceVisible
+                            ? formatMoney(database.getBalancePaise(
+                                    DatabaseHelper.WALLET_CURRENT))
+                            : "••••••"
+            );
+        }
 
+        if (btnToggleBalance != null) {
             btnToggleBalance.setText(
-            currentBalanceVisible ? "🙈" : "👁️"
-    );
+                    currentBalanceVisible ? "🙈" : "👁️"
+            );
         }
     }
 
@@ -257,8 +269,12 @@ public class MainActivity extends Activity {
     private LinearLayout dialogLayout() {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
-        int padding = (int) (20 * getResources().getDisplayMetrics().density);
+
+        int padding = (int) (20 *
+                getResources().getDisplayMetrics().density);
+
         layout.setPadding(padding, padding, padding, padding);
+
         return layout;
     }
 
@@ -276,9 +292,16 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+
         currentUnlocked = false;
+        currentBalanceVisible = false;
+
         if (tvCurrentBalance != null) {
             tvCurrentBalance.setText("••••••");
+        }
+
+        if (btnToggleBalance != null) {
+            btnToggleBalance.setText("👁️");
         }
     }
     }
