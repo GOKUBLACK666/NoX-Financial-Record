@@ -20,6 +20,8 @@ public class MainActivity extends Activity {
     private SecurityManager security;
 
     private TextView tvCurrentBalance, tvMyBalance;
+    private Button btnToggleBalance;
+    private boolean currentBalanceVisible = false;
     private boolean currentUnlocked = false;
 
     @Override
@@ -234,9 +236,15 @@ public class MainActivity extends Activity {
         }
 
         if (tvCurrentBalance != null) {
-            tvCurrentBalance.setText(currentUnlocked
-                    ? formatMoney(database.getBalancePaise(DatabaseHelper.WALLET_CURRENT))
-                    : "••••••");
+            tvCurrentBalance.setText(
+            currentUnlocked && currentBalanceVisible
+            ? formatMoney(database.getBalancePaise(DatabaseHelper.WALLET_CURRENT))
+            : "••••••" 
+    );
+
+            btnToggleBalance.setText(
+            currentBalanceVisible ? "🙈" : "👁️"
+    );
         }
     }
 
