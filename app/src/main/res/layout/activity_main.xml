@@ -1,7 +1,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F5F5"
+    android:background="#09090D"
     android:fillViewport="true">
 
     <LinearLayout
@@ -14,62 +14,131 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="NoX Financial Record"
-            android:textColor="#171717"
-            android:textSize="24sp"
+            android:textColor="#FFFFFF"
+            android:textSize="25sp"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:background="#202020"
-            android:padding="24dp"
-            android:text="CURRENT BALANCE&#10;₹0.00"
+            android:text="CURRENT BALANCE"
+            android:textColor="#B9A5D0"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvCurrentBalance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#202027"
+            android:padding="22dp"
+            android:text="₹0.00"
             android:textColor="#FFFFFF"
-            android:textSize="24sp"
+            android:textSize="30sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btnAdd"
                 android:layout_width="0dp"
-                android:layout_height="60dp"
+                android:layout_height="55dp"
                 android:layout_weight="1"
-                android:backgroundTint="#D84343"
+                android:backgroundTint="#8738D1"
                 android:text="ADD"
                 android:textColor="#FFFFFF" />
 
             <Button
                 android:id="@+id/btnSpend"
                 android:layout_width="0dp"
-                android:layout_height="60dp"
+                android:layout_height="55dp"
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:backgroundTint="#202020"
+                android:backgroundTint="#8738D1"
                 android:text="SPEND"
                 android:textColor="#FFFFFF" />
-
         </LinearLayout>
 
         <Button
             android:id="@+id/btnHistory"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginTop="20dp"
-            android:text="TRANSACTION HISTORY" />
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#292432"
+            android:text="CURRENT HISTORY"
+            android:textColor="#FFFFFF" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="28dp"
+            android:background="#38313F" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="MY BALANCE"
+            android:textColor="#B9A5D0"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvMyBalance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#202027"
+            android:padding="22dp"
+            android:text="₹0.00"
+            android:textColor="#FFFFFF"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnMyAdd"
+                android:layout_width="0dp"
+                android:layout_height="55dp"
+                android:layout_weight="1"
+                android:backgroundTint="#8738D1"
+                android:text="ADD"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnMySpend"
+                android:layout_width="0dp"
+                android:layout_height="55dp"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:backgroundTint="#8738D1"
+                android:text="SPEND"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
 
         <Button
-            android:id="@+id/btnReports"
+            android:id="@+id/btnMyHistory"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginTop="10dp"
-            android:text="REPORTS" />
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#292432"
+            android:text="MY HISTORY"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnTransfer"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="24dp"
+            android:backgroundTint="#8738D1"
+            android:text="SELF TRANSFER"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
 
     </LinearLayout>
-
 </ScrollView>
